@@ -7,8 +7,6 @@ interface StrokeAnimationProps {
   onComplete?: () => void;
 }
 
-const STROKE_COLOR = '#3b82f6';
-const CURRENT_STROKE_COLOR = '#ef4444';
 const BACKGROUND_COLOR = '#1e293b';
 
 export function StrokeAnimation({ character, data, onComplete }: StrokeAnimationProps) {
@@ -100,6 +98,11 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
   // Get stroke positions from character data
   const strokePositions = data.paths || [];
 
+  // Log for debugging
+  if (typeof window !== 'undefined') {
+    console.log('StrokeAnimation:', { character, paths: strokePositions.length, strokes: data.strokes.length });
+  }
+
   return (
     <div className="space-y-6">
       {/* Character Display */}
@@ -129,25 +132,31 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
               className="absolute inset-0 mx-auto"
               xmlns="http://www.w3.org/2000/svg"
             >
-              {/* Grid lines for reference */}
-              <line x1="0" y1="50" x2="100" y2="50" stroke="#1e293b" strokeWidth="1"/>
-              <line x1="50" y1="0" x2="50" y2="100" stroke="#1e293b" strokeWidth="1"/>
+              {/* Grid lines for reference - visible in light blue */}
+              <line x1="0" y1="50" x2="100" y2="50" stroke="#334155" strokeWidth="0.5"/>
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#334155" strokeWidth="0.5"/>
+              
+              {strokePositions.length === 0 && (
+                <text x="50" y="50" textAnchor="middle" fill="#94a3b8" fontSize="4">
+                  No stroke data
+                </text>
+              )}
               
               {strokePositions.map((pos, index) => (
                 <g key={index}>
                   <path
                     d={pos}
-                    stroke={index < currentStroke ? STROKE_COLOR : '#475569'}
-                    strokeWidth={index < currentStroke ? 3 : 2}
+                    stroke={index < currentStroke ? '#60a5fa' : '#64748b'}
+                    strokeWidth={index < currentStroke ? 4 : 3}
                     fill="none"
                     strokeLinecap="round"
-                    className={index < currentStroke ? 'opacity-100' : 'opacity-40'}
+                    className="transition-all duration-200"
                   />
                   {index === currentStroke && isPlaying && (
                     <path
                       d={pos}
-                      stroke={CURRENT_STROKE_COLOR}
-                      strokeWidth={3}
+                      stroke="#ef4444"
+                      strokeWidth={4}
                       fill="none"
                       strokeLinecap="round"
                     />
