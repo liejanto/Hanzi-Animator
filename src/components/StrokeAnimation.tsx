@@ -98,13 +98,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
   }
 
   // Get stroke positions from character data
-  const strokePositions = data.paths || generateStrokePositions(data);
-
-  // Debug logging
-  console.log('Character:', character);
-  console.log('Stroke count:', data.strokeCount);
-  console.log('Paths array:', data.paths);
-  console.log('Generated positions:', strokePositions);
+  const strokePositions = data.paths || [];
 
   return (
     <div className="space-y-6">
@@ -210,33 +204,6 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
       </div>
     </div>
   );
-}
-
-/**
- * Generate simplified stroke positions for SVG animation
- * Creates basic stroke paths based on stroke count and character complexity
- */
-function generateStrokePositions(data: CharacterStrokeData): string[] {
-  const positions: string[] = [];
-  const { strokeCount } = data;
-
-  // Calculate grid dimensions based on stroke count
-  const cols = Math.min(4, strokeCount);
-
-  // Generate positions for each stroke
-  for (let i = 0; i < strokeCount; i++) {
-    const row = Math.floor(i / cols);
-    const col = i % cols;
-
-    const startX = 15 + col * 25;
-    const startY = 15 + row * 25;
-    const endX = startX + 30;
-    const endY = startY;
-
-    positions.push(`M ${startX} ${startY} L ${endX} ${endY}`);
-  }
-
-  return positions;
 }
 
 export default StrokeAnimation;
