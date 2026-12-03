@@ -100,7 +100,11 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
 
   // Log for debugging
   if (typeof window !== 'undefined') {
-    console.log('StrokeAnimation:', { character, paths: strokePositions.length, strokes: data.strokes.length });
+    console.log('StrokeAnimation:', { character, pathsCount: strokePositions.length, strokesCount: data.strokes.length });
+    if (strokePositions.length > 0) {
+      console.log('First path:', strokePositions[0]);
+      console.log('All paths:', JSON.stringify(strokePositions));
+    }
   }
 
   return (
