@@ -6,7 +6,7 @@ import './App.css';
 // Common characters for quick selection
 const commonCharacters = ['我', '中', '文', '字', '你', '好', '是', '不', '吃', '学'];
 
-function App() {
+export function App() {
   const [inputValue, setInputValue] = useState('我');
   const [currentCharacter, setCurrentCharacter] = useState('我');
   const [characterData, setCharacterData] = useState<CharacterStrokeData | null>(null);
@@ -54,12 +54,14 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 py-12 px-4 text-white">
       <div className="max-w-md mx-auto">
         {/* Header */}
-        <header className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2 chinese-text">Stroke Order</h1>
-          <p className="text-gray-600">Learn Chinese character stroke order</p>
+        <header className="text-center mb-10">
+          <h1 className="text-4xl font-bold mb-3 chinese-text">
+            Stroke Order
+          </h1>
+          <p className="text-slate-400">Learn Chinese character stroke order</p>
         </header>
 
         {/* Search Form */}
@@ -71,26 +73,28 @@ function App() {
               onChange={(e) => setInputValue(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="Enter a Hanzi character..."
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-center text-2xl"
+              className="flex-1 px-4 py-3 border-2 border-slate-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-800 text-center text-3xl chinese-text"
               maxLength={1}
+              autoFocus
             />
             <button
               type="submit"
-              className="px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors"
               disabled={loading}
+              className="px-6 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-500 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
             >
               {loading ? 'Loading...' : 'Show'}
             </button>
           </div>
 
           {/* Quick Selection Buttons */}
-          <div className="mt-4 flex flex-wrap gap-2 justify-center">
+          <div className="mt-5 flex flex-wrap gap-2 justify-center">
             {commonCharacters.map((char) => (
               <button
                 key={char}
                 onClick={() => setCurrentCharacter(char)}
-                className="w-10 h-10 text-2xl font-bold bg-white border border-gray-300 rounded-full hover:bg-blue-50 hover:border-blue-300 transition-colors"
                 disabled={loading}
+                className="w-12 h-12 text-2xl font-bold bg-slate-800 border-2 border-slate-600 rounded-full hover:bg-indigo-500 hover:border-indigo-400 transition-all duration-200 disabled:opacity-50"
+                title={char}
               >
                 {char}
               </button>
@@ -100,15 +104,15 @@ function App() {
 
         {/* Loading/Error States */}
         {loading && (
-          <div className="text-center p-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-            <p className="mt-2 text-gray-600">Loading stroke data...</p>
+          <div className="text-center p-6 bg-slate-800/50 rounded-2xl border border-slate-700">
+            <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="mt-3 text-slate-300">Loading stroke data...</p>
           </div>
         )}
 
         {error && (
-          <div className="text-center p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-red-600">{error}</p>
+          <div className="text-center p-6 bg-red-900/30 border border-red-500/50 rounded-2xl">
+            <p className="text-red-400">{error}</p>
           </div>
         )}
 

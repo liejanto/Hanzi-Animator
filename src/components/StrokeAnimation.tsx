@@ -9,7 +9,7 @@ interface StrokeAnimationProps {
 
 const STROKE_COLOR = '#3b82f6';
 const CURRENT_STROKE_COLOR = '#ef4444';
-const BACKGROUND_COLOR = '#f9fafb';
+const BACKGROUND_COLOR = '#1e293b';
 
 export function StrokeAnimation({ character, data, onComplete }: StrokeAnimationProps) {
   const [currentStroke, setCurrentStroke] = useState(0);
@@ -92,7 +92,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
   if (!data) {
     return (
       <div className="p-8 text-center">
-        <p className="text-gray-500">Character data not found</p>
+        <p className="text-slate-500">Character data not found</p>
       </div>
     );
   }
@@ -106,62 +106,64 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
     <div className="space-y-6">
       {/* Character Display */}
       <div className="text-center">
-        <div className="text-8xl font-bold text-gray-800 mb-2 chinese-text select-none">{data.character}</div>
-        <div className="text-xl text-gray-600">{data.pinyin}</div>
-        <div className="text-sm text-gray-500 mt-1">{data.meaning}</div>
+        <div className="text-8xl font-bold text-white mb-3 chinese-text select-none drop-shadow-lg">{data.character}</div>
+        <div className="text-2xl text-indigo-300 mb-1">{data.pinyin}</div>
+        <div className="text-slate-400 text-sm mt-1">{data.meaning}</div>
       </div>
 
       {/* Stroke Order Visualization */}
-      <div
-        className="border-2 rounded-lg p-6 bg-white shadow-sm"
-        style={{ backgroundColor: BACKGROUND_COLOR }}
-      >
-        <div className="relative h-80 flex items-center justify-center">
-          {/* Background grid or structure */}
-          <svg
-            width="300"
-            height="300"
-            viewBox="0 0 100 100"
-            className="absolute inset-0"
-          >
-            {strokePositions.map((pos, index) => (
-              <g key={index}>
-                <path
-                  d={pos}
-                  stroke={index < currentStroke ? STROKE_COLOR : '#e5e7eb'}
-                  strokeWidth={index < currentStroke ? 3 : 2}
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                {index === currentStroke && isPlaying && (
+      <div className="relative">
+        <div
+          className="border-2 border-slate-700 rounded-2xl p-6 bg-slate-800/30 shadow-xl"
+          style={{ backgroundColor: BACKGROUND_COLOR }}
+        >
+          <div className="relative h-80 flex items-center justify-center">
+            {/* Background grid or structure */}
+            <svg
+              width="300"
+              height="300"
+              viewBox="0 0 100 100"
+              className="absolute inset-0"
+            >
+              {strokePositions.map((pos, index) => (
+                <g key={index}>
                   <path
                     d={pos}
-                    stroke={CURRENT_STROKE_COLOR}
-                    strokeWidth={3}
+                    stroke={index < currentStroke ? STROKE_COLOR : '#475569'}
+                    strokeWidth={index < currentStroke ? 3 : 2}
                     fill="none"
                     strokeLinecap="round"
                   />
-                )}
-              </g>
-            ))}
-          </svg>
+                  {index === currentStroke && isPlaying && (
+                    <path
+                      d={pos}
+                      stroke={CURRENT_STROKE_COLOR}
+                      strokeWidth={3}
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                  )}
+                </g>
+              ))}
+            </svg>
 
-          {/* Stroke indicators */}
-          <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-wrap gap-2 justify-center">
-            {data.strokes.map((stroke, index) => (
-              <span
-                key={index}
-                className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-medium
-                  ${index < currentStroke
-                    ? 'bg-blue-500 text-white'
-                    : index === currentStroke && isPlaying
-                      ? 'bg-red-500 text-white animate-pulse'
-                      : 'bg-gray-200 text-gray-600'
-                  }`}
-              >
-                {stroke.number}
-              </span>
-            ))}
+            {/* Stroke indicators */}
+            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-wrap gap-2 justify-center">
+              {data.strokes.map((stroke, index) => (
+                <span
+                  key={index}
+                  className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold
+                    ${index < currentStroke
+                      ? 'bg-indigo-500 text-white shadow-lg'
+                      : index === currentStroke && isPlaying
+                        ? 'bg-red-500 text-white animate-pulse shadow-lg'
+                        : 'bg-slate-600 text-slate-300'
+                    }`}
+                >
+                  {stroke.number}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -170,13 +172,13 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
       <div className="flex justify-center gap-4">
         <button
           onClick={handlePlayPause}
-          className="px-6 py-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-colors"
+          className="px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-500 transition-all duration-200 font-medium shadow-lg hover:shadow-indigo-500/20"
         >
           {isPlaying ? 'Pause' : currentStroke === 0 ? 'Play' : 'Continue'}
         </button>
         <button
           onClick={replay}
-          className="px-6 py-2 bg-gray-200 text-gray-700 rounded-full hover:bg-gray-300 transition-colors"
+          className="px-8 py-3 bg-slate-700 text-slate-200 rounded-2xl hover:bg-slate-600 transition-all duration-200 font-medium shadow-lg hover:shadow-slate-500/20"
         >
           Replay
         </button>
@@ -184,11 +186,11 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
 
       {/* Stroke Count */}
       <div className="text-center">
-        <span className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 rounded-full">
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <span className="inline-flex items-center gap-3 px-5 py-3 bg-slate-800/50 rounded-2xl border border-slate-700">
+          <svg className="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6l4 2" />
           </svg>
-          <span className="font-medium">Stroke Count: <span className="text-blue-600">{data.strokeCount}</span></span>
+          <span className="font-medium">Stroke Count: <span className="text-indigo-300 font-bold text-2xl chinese-text">{data.strokeCount}</span></span>
         </span>
       </div>
     </div>
@@ -221,3 +223,5 @@ function generateStrokePositions(data: CharacterStrokeData): string[] {
 
   return positions;
 }
+
+export default StrokeAnimation;
