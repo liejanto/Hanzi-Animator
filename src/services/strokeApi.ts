@@ -14,7 +14,7 @@ export interface CharacterStrokeData {
   meaning: string;
   strokes: StrokeInfo[];
   strokeCount: number;
-  paths?: string[][];
+  paths?: string[];
 }
 
 // Local cache for fetched characters
@@ -41,9 +41,10 @@ const strokeDescriptions: Record<number, string> = {
 
 /**
  * Generate simplified SVG paths for stroke animation
+ * Returns array of path strings like ["M 15 15 L 45 15", ...]
  */
-export function generateStrokePaths(strokeCount: number): string[][] {
-  const positions: string[][] = [];
+export function generateStrokePaths(strokeCount: number): string[] {
+  const positions: string[] = [];
 
   // Calculate grid dimensions based on stroke count
   const cols = Math.min(4, strokeCount);
@@ -58,8 +59,7 @@ export function generateStrokePaths(strokeCount: number): string[][] {
     const endX = startX + 30;
     const endY = startY;
 
-    // Return as single string path command for proper SVG rendering
-    positions.push([`M ${startX} ${startY} L ${endX} ${endY}`]);
+    positions.push(`M ${startX} ${startY} L ${endX} ${endY}`);
   }
 
   return positions;

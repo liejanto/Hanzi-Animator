@@ -98,9 +98,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
   }
 
   // Get stroke positions from character data
-  const strokePositions = data.paths
-    ? data.paths.map(path => typeof path === 'string' ? path : path.join(' '))
-    : generateStrokePositions(data);
+  const strokePositions = data.paths || generateStrokePositions(data);
 
   // Debug logging
   console.log('Character:', character);
