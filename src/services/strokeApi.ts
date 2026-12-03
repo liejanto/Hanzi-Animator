@@ -58,7 +58,8 @@ export function generateStrokePaths(strokeCount: number): string[][] {
     const endX = startX + 30;
     const endY = startY;
 
-    positions.push([`M ${startX} ${startY}`, `L ${endX} ${endY}`]);
+    // Return as single string path command for proper SVG rendering
+    positions.push([`M ${startX} ${startY} L ${endX} ${endY}`]);
   }
 
   return positions;

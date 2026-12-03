@@ -99,8 +99,14 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
 
   // Get stroke positions from character data
   const strokePositions = data.paths
-    ? data.paths.map(path => path.join(' '))
+    ? data.paths.map(path => typeof path === 'string' ? path : path.join(' '))
     : generateStrokePositions(data);
+
+  // Debug logging
+  console.log('Character:', character);
+  console.log('Stroke count:', data.strokeCount);
+  console.log('Paths array:', data.paths);
+  console.log('Generated positions:', strokePositions);
 
   return (
     <div className="space-y-6">
@@ -117,14 +123,24 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
           className="border-2 border-slate-700 rounded-2xl p-6 bg-slate-800/30 shadow-xl"
           style={{ backgroundColor: BACKGROUND_COLOR }}
         >
-          <div className="relative h-80 flex items-center justify-center">
+          <div className="relative h-80 w-full flex items-center justify-center overflow-hidden">
+            {/* Debug info */}
+            <div className="absolute top-2 left-2 text-xs text-slate-500 z-10">
+              Strokes: {strokePositions.length}
+            </div>
+            
             {/* Background grid or structure */}
             <svg
               width="300"
               height="300"
               viewBox="0 0 100 100"
-              className="absolute inset-0"
+              className="absolute inset-0 mx-auto"
+              xmlns="http://www.w3.org/2000/svg"
             >
+              {/* Grid lines for reference */}
+              <line x1="0" y1="50" x2="100" y2="50" stroke="#1e293b" strokeWidth="1"/>
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#1e293b" strokeWidth="1"/>
+              
               {strokePositions.map((pos, index) => (
                 <g key={index}>
                   <path
@@ -133,6 +149,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
                     strokeWidth={index < currentStroke ? 3 : 2}
                     fill="none"
                     strokeLinecap="round"
+                    className={index < currentStroke ? 'opacity-100' : 'opacity-40'}
                   />
                   {index === currentStroke && isPlaying && (
                     <path
