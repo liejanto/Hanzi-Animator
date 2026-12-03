@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import type { CharacterData } from '../data/strokeData';
-import { strokeData } from '../data/strokeData';
+import type { CharacterStrokeData } from '../services/strokeApi';
 
 interface StrokeAnimationProps {
   character: string;
+  data: CharacterStrokeData | null;
   onComplete?: () => void;
 }
 
@@ -11,9 +11,7 @@ const STROKE_COLOR = '#3b82f6';
 const CURRENT_STROKE_COLOR = '#ef4444';
 const BACKGROUND_COLOR = '#f9fafb';
 
-export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps) {
-  // Derive data directly from character prop to avoid set-state-in-effect warning
-  const data = strokeData[character] ?? null;
+export function StrokeAnimation({ character, data, onComplete }: StrokeAnimationProps) {
   const [currentStroke, setCurrentStroke] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -29,14 +27,14 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
 
   const startAnimation = () => {
     if (!data) return;
-    
+
     setCurrentStroke(0);
     setIsPlaying(true);
-    
+
     if (timerRef.current) {
       clearInterval(timerRef.current);
     }
-    
+
     timerRef.current = setInterval(() => {
       setCurrentStroke(prev => {
         if (prev < data.strokes.length - 1) {
@@ -100,8 +98,8 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
   }
 
   // Get stroke positions from character data
-  const strokePositions = data.paths 
-    ? data.paths.map(path => path.join(' ')) 
+  const strokePositions = data.paths
+    ? data.paths.map(path => path.join(' '))
     : generateStrokePositions(data);
 
   return (
@@ -114,15 +112,15 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
       </div>
 
       {/* Stroke Order Visualization */}
-      <div 
+      <div
         className="border-2 rounded-lg p-6 bg-white shadow-sm"
         style={{ backgroundColor: BACKGROUND_COLOR }}
       >
         <div className="relative h-80 flex items-center justify-center">
           {/* Background grid or structure */}
-          <svg 
-            width="300" 
-            height="300" 
+          <svg
+            width="300"
+            height="300"
             viewBox="0 0 100 100"
             className="absolute inset-0"
           >
@@ -147,15 +145,15 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
               </g>
             ))}
           </svg>
-          
+
           {/* Stroke indicators */}
           <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-wrap gap-2 justify-center">
             {data.strokes.map((stroke, index) => (
               <span
                 key={index}
                 className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-medium
-                  ${index < currentStroke 
-                    ? 'bg-blue-500 text-white' 
+                  ${index < currentStroke
+                    ? 'bg-blue-500 text-white'
                     : index === currentStroke && isPlaying
                       ? 'bg-red-500 text-white animate-pulse'
                       : 'bg-gray-200 text-gray-600'
@@ -201,7 +199,7 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
  * Generate simplified stroke positions for SVG animation
  * Creates basic stroke paths based on stroke count and character complexity
  */
-function generateStrokePositions(data: CharacterData): string[] {
+function generateStrokePositions(data: CharacterStrokeData): string[] {
   const positions: string[] = [];
   const { strokeCount } = data;
 
