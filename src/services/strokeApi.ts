@@ -75,7 +75,8 @@ const strokePathData: Record<string, {
   中: {
     pinyin: 'zhōng',
     meaning: 'middle; China; inside',
-    paths: ['M 20 30 L 80 30', 'M 50 15 L 50 85', 'M 20 30 L 20 70', 'M 20 70 L 80 70', 'M 80 30 L 80 70']
+    // 4 strokes: top horiz, vertical, left+bottom box, right side
+    paths: ['M 20 35 L 80 35', 'M 50 15 L 50 85', 'M 20 35 L 20 70 L 80 70', 'M 80 35 L 80 70']
   },
   文: {
     pinyin: 'wén',
