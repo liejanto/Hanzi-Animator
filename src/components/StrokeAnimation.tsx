@@ -97,8 +97,10 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
     );
   }
 
-  // Stroke positions for animation (simplified SVG coordinates)
-  const strokePositions = getStrokePositions(character, data.strokes.length);
+  // Get stroke positions from character data
+  const strokePositions = data.paths 
+    ? data.paths.map(path => path.join(' ')) 
+    : generateStrokePositions(data);
 
   return (
     <div className="space-y-6">
@@ -193,41 +195,29 @@ export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps)
   );
 }
 
-// Helper function to get simplified stroke positions for SVG
-function getStrokePositions(character: string, strokeCount: number): string[] {
-  // This returns simplified SVG path data based on character
-  // In a real implementation, this would come from actual stroke data
-  
-  const positions: Record<string, string[][]> = {
-    我: [
-      ['M 20 20 L 80 20'],
-      ['M 50 20 L 50 60'],
-      ['M 50 20 L 25 45'],
-      ['M 50 45 L 75 70'],
-      ['M 50 70 L 75 70 L 75 85'],
-      ['M 75 85 L 45 85 L 45 105'],
-    ],
-    中: [
-      ['M 20 20 L 80 20'],
-      ['M 50 20 L 50 60'],
-      ['M 50 20 L 75 45'],
-      ['M 50 45 L 75 70'],
-    ],
-    好: [
-      ['M 20 20 L 80 20'],
-      ['M 20 35 L 80 35'],
-      ['M 50 20 L 50 50'],
-      ['M 50 50 L 80 35'],
-      ['M 20 50 L 80 50'],
-    ],
-  };
+/**
+ * Generate simplified stroke positions for SVG animation
+ * Creates basic stroke paths based on stroke count and character complexity
+ */
+function generateStrokePositions(data: CharacterData): string[] {
+  const positions: string[] = [];
+  const { strokeCount } = data;
 
-  const charPositions = positions[character] || [];
-  
-  // Pad with basic strokes if not enough positions
-  while (charPositions.length < strokeCount) {
-    charPositions.push(['M 0 0 L 50 0']);
+  // Calculate grid dimensions based on stroke count
+  const cols = Math.min(4, strokeCount);
+
+  // Generate positions for each stroke
+  for (let i = 0; i < strokeCount; i++) {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+
+    const startX = 15 + col * 25;
+    const startY = 15 + row * 25;
+    const endX = startX + 30;
+    const endY = startY;
+
+    positions.push(`M ${startX} ${startY} L ${endX} ${endY}`);
   }
-  
-  return charPositions.slice(0, strokeCount).map(pos => pos.join(' '));
+
+  return positions;
 }

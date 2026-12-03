@@ -9,6 +9,7 @@ export interface CharacterData {
   meaning: string;
   strokes: Stroke[];
   strokeCount: number;
+  paths?: string[][];
 }
 
 // Stroke order data for common Hanzi characters
@@ -26,26 +27,13 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 5, description: '横折' },
       { number: 6, description: '竖钩' },
     ],
-  },
-  爱: {
-    character: '爱',
-    pinyin: 'ài',
-    meaning: 'love, like; to love; affection',
-    strokeCount: 13,
-    strokes: [
-      { number: 1, description: '横' },
-      { number: 2, description: '竖' },
-      { number: 3, description: '横折' },
-      { number: 4, description: '捺' },
-      { number: 5, description: '横' },
-      { number: 6, description: '竖' },
-      { number: 7, description: '横折钩' },
-      { number: 8, description: '横' },
-      { number: 9, description: '竖' },
-      { number: 10, description: '横折' },
-      { number: 11, description: '捺' },
-      { number: 12, description: '横' },
-      { number: 13, description: '竖' },
+    paths: [
+      ['M 20 20 L 60 20'],
+      ['M 40 20 L 40 50'],
+      ['M 40 20 L 15 35'],
+      ['M 40 35 L 65 55'],
+      ['M 40 55 L 65 55 L 65 68'],
+      ['M 65 68 L 35 68 L 35 82'],
     ],
   },
   中: {
@@ -58,6 +46,12 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 2, description: '竖' },
       { number: 3, description: '横折' },
       { number: 4, description: '捺' },
+    ],
+    paths: [
+      ['M 20 20 L 60 20'],
+      ['M 40 20 L 40 55'],
+      ['M 40 20 L 65 35'],
+      ['M 40 35 L 65 55'],
     ],
   },
   文: {
@@ -77,6 +71,18 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 9, description: '竖' },
       { number: 10, description: '竖' },
     ],
+    paths: [
+      ['M 20 20 L 60 20'],
+      ['M 20 35 L 60 35'],
+      ['M 40 20 L 40 50'],
+      ['M 40 50 L 25 30 L 55 30'],
+      ['M 20 50 L 60 50'],
+      ['M 15 50 L 15 80'],
+      ['M 20 55 L 60 55'],
+      ['M 20 68 L 60 68'],
+      ['M 35 68 L 35 95'],
+      ['M 50 68 L 50 95'],
+    ],
   },
   字: {
     character: '字',
@@ -90,6 +96,14 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 4, description: '横折钩' },
       { number: 5, description: '横' },
       { number: 6, description: '竖' },
+    ],
+    paths: [
+      ['M 20 20 L 60 20'],
+      ['M 20 35 L 60 35'],
+      ['M 40 20 L 40 55'],
+      ['M 40 55 L 60 35 L 60 48'],
+      ['M 20 50 L 60 50'],
+      ['M 30 50 L 30 80'],
     ],
   },
   你: {
@@ -106,6 +120,16 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 6, description: '竖' },
       { number: 7, description: '横折' },
       { number: 8, description: '捺' },
+    ],
+    paths: [
+      ['M 40 20 L 40 60'],
+      ['M 40 20 L 60 35'],
+      ['M 40 35 L 60 55'],
+      ['M 20 40 L 60 40'],
+      ['M 20 55 L 60 55'],
+      ['M 40 55 L 40 85'],
+      ['M 40 70 L 60 85'],
+      ['M 40 85 L 60 95'],
     ],
   },
   好: {
@@ -127,6 +151,20 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 11, description: '横' },
       { number: 12, description: '竖' },
     ],
+    paths: [
+      ['M 20 20 L 60 20'],
+      ['M 20 35 L 60 35'],
+      ['M 40 20 L 40 55'],
+      ['M 40 55 L 60 35 L 60 48'],
+      ['M 20 50 L 60 50'],
+      ['M 20 65 L 60 65'],
+      ['M 30 55 L 30 85'],
+      ['M 30 70 L 55 85'],
+      ['M 30 70 L 15 85'],
+      ['M 15 85 L 35 100'],
+      ['M 15 95 L 55 95'],
+      ['M 35 95 L 35 125'],
+    ],
   },
   是: {
     character: '是',
@@ -142,6 +180,15 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 6, description: '横折钩' },
       { number: 7, description: '竖' },
     ],
+    paths: [
+      ['M 40 20 L 40 75'],
+      ['M 20 30 L 60 30'],
+      ['M 20 45 L 60 45'],
+      ['M 20 60 L 5 80'],
+      ['M 5 80 L 35 95'],
+      ['M 35 95 L 55 80 L 55 92'],
+      ['M 45 92 L 45 110'],
+    ],
   },
   不: {
     character: '不',
@@ -154,39 +201,94 @@ export const strokeData: Record<string, CharacterData> = {
       { number: 3, description: '横' },
       { number: 4, description: '横' },
     ],
+    paths: [
+      ['M 40 20 L 40 85'],
+      ['M 40 20 L 55 35 L 55 35'],
+      ['M 30 45 L 60 45'],
+      ['M 30 60 L 60 60'],
+    ],
+  },
+  吃: {
+    character: '吃',
+    pinyin: 'chī',
+    meaning: 'to eat; to bite; to chew',
+    strokeCount: 7,
+    strokes: [
+      { number: 1, description: '横' },
+      { number: 2, description: '竖' },
+      { number: 3, description: '横折钩' },
+      { number: 4, description: '横' },
+      { number: 5, description: '横' },
+      { number: 6, description: '竖' },
+      { number: 7, description: '捺' },
+    ],
+    paths: [
+      ['M 20 40 L 60 40'],
+      ['M 40 40 L 40 85'],
+      ['M 40 85 L 60 70 L 60 85'],
+      ['M 20 60 L 60 60'],
+      ['M 20 75 L 60 75'],
+      ['M 40 75 L 40 115'],
+      ['M 40 115 L 60 95'],
+    ],
+  },
+  学: {
+    character: '学',
+    pinyin: 'xué',
+    meaning: 'to learn; to study;学; to beg; to borrow',
+    strokeCount: 8,
+    strokes: [
+      { number: 1, description: '亠' },
+      { number: 2, description: '艹' },
+      { number: 3, description: '木' },
+      { number: 4, description: '乂' },
+      { number: 5, description: '口' },
+      { number: 6, description: '小' },
+      { number: 7, description: '口' },
+      { number: 8, description: '小' },
+    ],
+    paths: [
+      ['M 40 20 L 55 5 L 30 5'],
+      ['M 15 35 L 15 65 L 35 65'],
+      ['M 25 35 L 55 35 L 45 55 L 35 55'],
+      ['M 45 40 L 55 40'],
+      ['M 30 55 L 50 55'],
+      ['M 20 65 L 40 85'],
+      ['M 30 85 L 50 85'],
+      ['M 20 95 L 40 115'],
+    ],
   },
 };
 
-// Stroke order diagrams as SVG path data for each character
-// This is a simplified representation for visualization
+// Simplified stroke paths for visualization (for characters not in strokeData)
 export const strokePaths: Record<string, string[][]> = {
   我: [
-    ['M 10 10 L 50 10'],                    // 横
-    ['M 30 10 L 30 50'],                    // 竖
-    ['M 30 10 L 10 30'],                    // 撇
-    ['M 30 30 L 50 50'],                    // 捺
-    ['M 30 50 L 50 50 L 50 60'],            // 横折
-    ['M 50 60 L 30 60 L 30 80'],            // 竖钩
+    ['M 20 20 L 60 20'],
+    ['M 40 20 L 40 50'],
+    ['M 40 20 L 15 35'],
+    ['M 40 35 L 65 55'],
+    ['M 40 55 L 65 55 L 65 68'],
+    ['M 65 68 L 35 68 L 35 82'],
   ],
   中: [
-    ['M 10 10 L 50 10'],                    // 横
-    ['M 30 10 L 30 50'],                    // 竖
-    ['M 30 10 L 50 30'],                    // 横折
-    ['M 30 30 L 50 50'],                    // 捺
+    ['M 20 20 L 60 20'],
+    ['M 40 20 L 40 55'],
+    ['M 40 20 L 65 35'],
+    ['M 40 35 L 65 55'],
   ],
   好: [
-    ['M 10 10 L 50 10'],                    // 横
-    ['M 10 20 L 50 20'],                    // 横
-    ['M 30 10 L 30 40'],                    // 竖
-    ['M 30 40 L 50 20'],                    // 横折钩
-    ['M 10 40 L 50 40'],                    // 横
-    ['M 10 40 L 30 40'],                    // 横 (second)
-    ['M 10 40 L 10 70'],                    // 竖
-    ['M 10 55 L 30 70'],                    // 横折
-    ['M 10 55 L 5 70'],                     // 撇
-    ['M 5 70 L 25 80'],                     // 捺
-    ['M 5 80 L 35 80'],                     // 横
-    ['M 35 80 L 35 100'],                   // 竖
+    ['M 20 20 L 60 20'],
+    ['M 20 35 L 60 35'],
+    ['M 40 20 L 40 55'],
+    ['M 40 55 L 60 35 L 60 48'],
+    ['M 20 50 L 60 50'],
+    ['M 20 65 L 60 65'],
+    ['M 30 55 L 30 85'],
+    ['M 30 70 L 55 85'],
+    ['M 30 70 L 15 85'],
+    ['M 15 85 L 35 100'],
+    ['M 15 95 L 55 95'],
+    ['M 35 95 L 35 125'],
   ],
 };
 
