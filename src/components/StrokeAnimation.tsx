@@ -7,19 +7,18 @@ interface StrokeAnimationProps {
   onComplete?: () => void;
 }
 
-const BACKGROUND_COLOR = '#1e293b';
-
 export function StrokeAnimation({ character, data, onComplete }: StrokeAnimationProps) {
   const [currentStroke, setCurrentStroke] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const prevCharacterRef = useRef<string>(character);
 
-  // Reset stroke when character changes - derived state, not side effect
+  // Reset stroke when character changes
   useEffect(() => {
     if (prevCharacterRef.current !== character) {
       prevCharacterRef.current = character;
       setCurrentStroke(0);
+      setIsPlaying(false);
     }
   }, [character]);
 
@@ -44,7 +43,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
           return prev;
         }
       });
-    }, 800);
+    }, 1200);
   };
 
   const stopAnimation = () => {
@@ -77,7 +76,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
               return prev;
             }
           });
-        }, 800);
+        }, 1200);
       }
     }
   };
@@ -95,17 +94,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
     );
   }
 
-  // Get stroke positions from character data
   const strokePositions = data.paths || [];
-
-  // Log for debugging
-  if (typeof window !== 'undefined') {
-    console.log('StrokeAnimation:', { character, pathsCount: strokePositions.length, strokesCount: data.strokes.length });
-    if (strokePositions.length > 0) {
-      console.log('First path:', strokePositions[0]);
-      console.log('All paths:', JSON.stringify(strokePositions));
-    }
-  }
 
   return (
     <div className="space-y-6">
@@ -118,43 +107,38 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
 
       {/* Stroke Order Visualization */}
       <div className="relative">
-        <div
-          className="border-2 border-slate-700 rounded-2xl p-6 bg-slate-800/30 shadow-xl"
-          style={{ backgroundColor: BACKGROUND_COLOR }}
-        >
+        <div className="border-2 border-slate-700 rounded-2xl p-6 bg-slate-800/30 shadow-xl">
           <div className="relative h-80 w-full flex items-center justify-center overflow-hidden">
             {/* Debug info */}
             <div className="absolute top-2 left-2 text-xs text-slate-500 z-10">
               Strokes: {strokePositions.length}
             </div>
-            
-            {/* Background grid or structure */}
+
             <svg
               width="300"
               height="300"
               viewBox="0 0 100 100"
-              className="absolute inset-0 mx-auto"
-              xmlns="http://www.w3.org/2000/svg"
+              className="mx-auto"
             >
-              {/* Grid lines for reference - visible in light blue */}
-              <line x1="0" y1="50" x2="100" y2="50" stroke="#334155" strokeWidth="0.5"/>
-              <line x1="50" y1="0" x2="50" y2="100" stroke="#334155" strokeWidth="0.5"/>
+              {/* Grid lines for reference */}
+              <line x1="0" y1="50" x2="100" y2="50" stroke="#334155" strokeWidth="0.3"/>
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#334155" strokeWidth="0.3"/>
               
               {strokePositions.length === 0 && (
-                <text x="50" y="50" textAnchor="middle" fill="#94a3b8" fontSize="4">
+                <text x="50" y="50" textAnchor="middle" fill="#94a3b8" fontSize="3" dominant-baseline="middle">
                   No stroke data
                 </text>
               )}
-              
+
               {strokePositions.map((pos, index) => (
                 <g key={index}>
                   <path
                     d={pos}
-                    stroke={index < currentStroke ? '#60a5fa' : '#64748b'}
-                    strokeWidth={index < currentStroke ? 4 : 3}
+                    stroke={index <= currentStroke ? '#60a5fa' : '#64748b'}
+                    strokeWidth={index <= currentStroke ? 3 : 2}
                     fill="none"
                     strokeLinecap="round"
-                    className="transition-all duration-200"
+                    strokeLinejoin="round"
                   />
                   {index === currentStroke && isPlaying && (
                     <path
@@ -163,6 +147,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
                       strokeWidth={4}
                       fill="none"
                       strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                   )}
                 </g>
@@ -175,11 +160,9 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
                 <span
                   key={index}
                   className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold
-                    ${index < currentStroke
+                    ${index <= currentStroke
                       ? 'bg-indigo-500 text-white shadow-lg'
-                      : index === currentStroke && isPlaying
-                        ? 'bg-red-500 text-white animate-pulse shadow-lg'
-                        : 'bg-slate-600 text-slate-300'
+                      : 'bg-slate-600 text-slate-300'
                     }`}
                 >
                   {stroke.number}
@@ -210,7 +193,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
       <div className="text-center">
         <span className="inline-flex items-center gap-3 px-5 py-3 bg-slate-800/50 rounded-2xl border border-slate-700">
           <svg className="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6l4 2" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6l4 2"/>
           </svg>
           <span className="font-medium">Stroke Count: <span className="text-indigo-300 font-bold text-2xl chinese-text">{data.strokeCount}</span></span>
         </span>
