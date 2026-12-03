@@ -1,14 +1,25 @@
 import { useState, useEffect } from 'react';
 import { StrokeAnimation } from './components/StrokeAnimation';
 import { fetchStrokeData, isValidHanzi, type CharacterStrokeData } from './services/strokeApi';
-import './App.css';
 
-// Common characters for quick selection
-const commonCharacters = ['我', '中', '文', '字', '你', '好', '是', '不', '吃', '学'];
+// Characters with bilingual labels
+const PRESET_CHARACTERS = [
+  { char: '永', pinyin: 'yǒng', meaning: 'Abadi' },
+  { char: '學', pinyin: 'xué', meaning: 'Belajar' },
+  { char: '愛', pinyin: 'ài', meaning: 'Cinta' },
+  { char: '漢', pinyin: 'hàn', meaning: 'Mandarin' },
+  { char: '你', pinyin: 'nǐ', meaning: 'Kamu' },
+  { char: '好', pinyin: 'hǎo', meaning: 'Baik' },
+  { char: '水', pinyin: 'shuǐ', meaning: 'Air' },
+  { char: '火', pinyin: 'huǒ', meaning: 'Api' },
+  { char: '山', pinyin: 'shān', meaning: 'Gunung' },
+  { char: '心', pinyin: 'xīn', meaning: 'Hati' },
+];
 
 export function App() {
-  const [inputValue, setInputValue] = useState('我');
-  const [currentCharacter, setCurrentCharacter] = useState('我');
+  const [inputValue, setInputValue] = useState('永');
+  const [characters, setCharacters] = useState<string[]>(['永', '愛', '學', '漢', '你', '好']);
+  const [currentCharacter, setCurrentCharacter] = useState('永');
   const [characterData, setCharacterData] = useState<CharacterStrokeData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +54,9 @@ export function App() {
     e.preventDefault();
     const trimmed = inputValue.trim();
     if (isValidHanzi(trimmed)) {
+      if (!characters.includes(trimmed)) {
+        setCharacters([trimmed, ...characters.slice(0, 7)]);
+      }
       setCurrentCharacter(trimmed);
     }
   };
@@ -53,6 +67,13 @@ export function App() {
     }
   };
 
+  const selectPreset = (char: string) => {
+    if (!characters.includes(char)) {
+      setCharacters([char, ...characters.slice(0, 7)]);
+    }
+    setCurrentCharacter(char);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 py-12 px-4 text-white">
       <div className="max-w-md mx-auto">
@@ -61,7 +82,7 @@ export function App() {
           <h1 className="text-4xl font-bold mb-3 chinese-text">
             Stroke Order
           </h1>
-          <p className="text-slate-400">Learn Chinese character stroke order</p>
+          <p className="text-slate-400">Hanzi character stroke animation</p>
         </header>
 
         {/* Search Form */}
@@ -86,17 +107,24 @@ export function App() {
             </button>
           </div>
 
-          {/* Quick Selection Buttons */}
-          <div className="mt-5 flex flex-wrap gap-2 justify-center">
-            {commonCharacters.map((char) => (
+          {/* Preset Grid */}
+          <div id="presetGrid" className="mt-5 grid grid-cols-4 gap-2">
+            {PRESET_CHARACTERS.map((item) => (
               <button
-                key={char}
-                onClick={() => setCurrentCharacter(char)}
-                disabled={loading}
-                className="w-12 h-12 text-2xl font-bold bg-slate-800 border-2 border-slate-600 rounded-full hover:bg-indigo-500 hover:border-indigo-400 transition-all duration-200 disabled:opacity-50"
-                title={char}
+                key={item.char}
+                type="button"
+                onClick={() => selectPreset(item.char)}
+                className="group flex flex-col items-center p-2 rounded-xl bg-white hover:bg-indigo-500 border border-slate-700 hover:border-indigo-500 transition-all shadow-md"
               >
-                {char}
+                <span className="font-hanzi text-2xl font-bold text-ink-800 group-hover:text-white leading-tight">
+                  {item.char}
+                </span>
+                <span className="text-[10px] font-medium text-stone-500 group-hover:text-white/90 mt-0.5">
+                  {item.pinyin}
+                </span>
+                <span className="text-[9px] text-stone-400 group-hover:text-white/90 truncate max-w-full">
+                  {item.meaning}
+                </span>
               </button>
             ))}
           </div>
@@ -121,9 +149,6 @@ export function App() {
           <StrokeAnimation
             character={currentCharacter}
             data={characterData}
-            onComplete={() => {
-              // Animation completed
-            }}
           />
         )}
       </div>

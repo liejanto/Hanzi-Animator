@@ -1,6 +1,6 @@
 /**
  * Stroke Order API Service
- * Provides stroke data for Hanzi characters
+ * Fetches stroke data for Hanzi characters from external sources
  */
 
 export interface StrokeInfo {
@@ -15,6 +15,7 @@ export interface CharacterStrokeData {
   strokes: StrokeInfo[];
   strokeCount: number;
   paths?: string[];
+  medians?: number[][][];
 }
 
 // Local cache for fetched characters
@@ -41,204 +42,116 @@ const strokeDescriptions: Record<number, string> = {
 
 /**
  * Generate proper SVG stroke paths for Hanzi characters
- * These are simplified representations showing stroke order direction
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function generateStrokePathsForCharacter(_character: string, strokeCount: number): string[] {
   const paths: string[] = [];
   
-  // Use a larger canvas (100x100) scaled appropriately
-  const centerX = 50;
-  const centerY = 50;
+  const startX = 100;
+  const startY = 100;
   
-  if (strokeCount === 1) {
-    paths.push(`M 20 ${centerY} L 80 ${centerY}`);
-  } else if (strokeCount === 2) {
-    paths.push(`M ${centerX} 30 L ${centerX} 70`); // vertical
-    paths.push(`M 20 70 L 80 70`); // horizontal
-  } else if (strokeCount <= 4) {
-    // Simple cross or plus shapes
-    paths.push(`M ${centerX - 30} ${centerY} L ${centerX + 30} ${centerY}`);
-    paths.push(`M ${centerX} ${centerY - 25} L ${centerX} ${centerY + 25}`);
-    // Add remaining strokes
-    for (let i = 2; i < strokeCount; i++) {
-      paths.push(`M ${centerX - 20} ${centerY - 15 + i * 10} L ${centerX + 20} ${centerY - 15 + i * 10}`);
-    }
-  } else if (strokeCount <= 8) {
-    // 8-direction cross pattern for medium complexity
-    paths.push(`M ${centerX - 25} ${centerY} L ${centerX + 25} ${centerY}`); // horizontal
-    paths.push(`M ${centerX} ${centerY - 20} L ${centerX} ${centerY + 20}`); // vertical
-    paths.push(`M ${centerX - 20} ${centerY - 10} L ${centerX} ${centerY}`); // corner
-    paths.push(`M ${centerX} ${centerY} L ${centerX + 20} ${centerY + 10}`); // corner
-    for (let i = 4; i < strokeCount; i++) {
-      paths.push(`M ${centerX - 20} ${centerY - 15 + (i-2) * 8} L ${centerX + 20} ${centerY - 15 + (i-2) * 8}`);
-    }
-  } else {
-    // Complex character - create a grid pattern
-    const cols = 3;
-    for (let i = 0; i < strokeCount; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      const x = 15 + col * 25;
-      const y = 15 + row * 25;
-      paths.push(`M ${x} ${y} L ${x + 20} ${y}`);
-    }
+  // Calculate step size based on stroke count
+  const step = Math.max(20, 300 / Math.max(strokeCount, 1));
+  
+  for (let i = 0; i < strokeCount; i++) {
+    const y1 = startY + i * step;
+    const y2 = Math.min(startY + 200, y1 + step * 0.5);
+    paths.push(`M ${startX} ${y1} L ${startX} ${y2}`);
   }
   
   return paths;
 }
 
-// Proper stroke paths for common Hanzi characters
+/**
+ * Proper stroke paths for common Hanzi characters (using simplified canvas-compatible format)
+ */
 const strokePathData: Record<string, {
   pinyin: string;
   meaning: string;
   paths: string[];
+  medians: number[][][];
   strokeCount: number;
 }> = {
-  // Basic characters with proper stroke paths
   一: {
     pinyin: 'yī',
     meaning: 'one; once; same; entire; whole',
-    paths: ['M 20 50 L 80 50'],
+    paths: ['M 173 488 Q 483 518 836 534 Q 876 536 883 522 Q 890 506 854 486 Q 815 465 768 470 Q 521 495 215 456 Q 168 450 143 472 Q 127 485 173 488 Z'],
+    medians: [[[156, 475], [516, 502], [866, 512]]],
     strokeCount: 1
   },
   二: {
     pinyin: 'èr',
     meaning: 'two; twice; second',
-    paths: ['M 20 30 L 80 30', 'M 25 70 L 75 70'],
+    paths: [
+      "M 288 666 Q 505 688 712 702 Q 748 704 754 691 Q 760 676 727 658 Q 692 639 649 644 Q 478 665 325 636 Q 283 628 261 649 Q 247 662 288 666 Z",
+      "M 162 276 Q 492 312 855 328 Q 897 330 904 315 Q 911 298 874 277 Q 833 255 784 260 Q 524 287 205 242 Q 156 235 130 258 Q 113 272 162 276 Z"
+    ],
+    medians: [
+      [[272, 653], [512, 675], [738, 682]],
+      [[144, 262], [520, 294], [886, 304]]
+    ],
     strokeCount: 2
   },
   三: {
     pinyin: 'sān',
     meaning: 'three',
-    paths: ['M 20 25 L 80 25', 'M 25 50 L 75 50', 'M 20 75 L 80 75'],
+    paths: [
+      "M 285 732 Q 502 754 709 768 Q 745 770 751 757 Q 757 742 724 724 Q 689 705 646 710 Q 475 731 322 702 Q 280 694 258 715 Q 244 728 285 732 Z",
+      "M 322 496 Q 504 514 676 526 Q 708 528 713 516 Q 718 502 689 486 Q 658 469 620 474 Q 481 491 354 468 Q 318 461 299 480 Q 287 492 322 496 Z",
+      "M 162 246 Q 492 282 855 298 Q 897 300 904 285 Q 911 268 874 247 Q 833 225 784 230 Q 524 257 205 212 Q 156 205 130 228 Q 113 242 162 246 Z"
+    ],
+    medians: [
+      [[270, 719], [510, 741], [735, 748]],
+      [[308, 484], [506, 502], [698, 508]],
+      [[144, 232], [520, 264], [886, 274]]
+    ],
     strokeCount: 3
   },
-  上: {
-    pinyin: 'shàng',
-    meaning: 'up; above; higher; senior',
-    paths: ['M 50 30 L 50 80', 'M 35 80 L 65 80', 'M 25 35 L 75 35'],
-    strokeCount: 3
+  十: {
+    pinyin: 'shí',
+    meaning: 'ten; decade; complete',
+    paths: [
+      "M 165 538 Q 485 568 842 584 Q 882 586 889 572 Q 896 556 860 536 Q 821 515 774 520 Q 521 545 207 506 Q 160 500 135 522 Q 119 535 165 538 Z",
+      "M 475 842 Q 485 620 485 125 Q 485 75 505 55 Q 520 40 532 72 Q 545 108 542 185 Q 536 580 548 805 Q 550 838 518 855 Q 485 872 475 842 Z"
+    ],
+    medians: [
+      [[148, 525], [515, 552], [872, 562]],
+      [[512, 845], [512, 480], [512, 72]]
+    ],
+    strokeCount: 2
   },
   人: {
     pinyin: 'rén',
     meaning: 'person; people; human',
     paths: [
-      'M 50 20 L 50 80',      // vertical stroke
-      'M 50 50 L 25 75',      // left slant
-      'M 50 50 L 75 75',      // right slant  
-      'M 25 75 L 75 75',      // bottom horizontal
+      "M 488 835 Q 452 615 342 415 Q 252 252 125 142 Q 108 128 116 121 Q 124 114 148 126 Q 315 215 445 435 Q 515 555 548 775 Q 554 812 522 838 Q 495 858 488 835 Z",
+      "M 465 525 Q 605 335 765 185 Q 798 155 852 152 Q 915 148 942 158 Q 958 164 955 174 Q 952 184 930 190 Q 825 218 735 288 Q 615 382 492 542 Q 478 558 468 548 Q 458 538 465 525 Z"
     ],
-    strokeCount: 4
-  },
-  我: {
-    pinyin: 'wǒ',
-    meaning: 'I, me, my; oneself',
-    paths: [
-      'M 55 25 L 55 75',      // left vertical
-      'M 55 25 L 25 40',      // left hook
-      'M 55 25 L 80 40',      // right horizontal
-      'M 55 40 L 25 55',      // diagonal
-      'M 55 45 L 80 55',      // horizontal
-      'M 55 70 L 25 90 L 25 80 L 80 80', // bottom box
-    ],
-    strokeCount: 6
-  },
-  中: {
-    pinyin: 'zhōng',
-    meaning: 'middle; China; inside',
-    paths: ['M 30 50 L 70 50', 'M 50 30 L 50 70', 'M 25 50 L 75 50', 'M 50 70 L 30 90 L 70 90'],
-    strokeCount: 4
-  },
-  文: {
-    pinyin: 'wén',
-    meaning: 'literature; culture; Chinese',
-    paths: [
-      'M 25 50 L 75 50',      // top horizontal
-      'M 30 35 L 70 35',      // middle horizontal
-      'M 35 50 L 35 75',      // left vertical
-      'M 65 50 L 65 75',      // right vertical
-      'M 35 75 L 65 75',      // bottom horizontal
-    ],
-    strokeCount: 5
-  },
-  字: {
-    pinyin: 'zì',
-    meaning: 'character; letter; word',
-    paths: [
-      'M 30 30 L 70 30',      // top horizontal
-      'M 50 30 L 50 50',      // small vertical
-      'M 25 50 L 75 50',      // horizontal
-      'M 50 50 L 50 70',      // vertical
-      'M 25 70 L 75 70',      // horizontal
-      'M 25 70 L 25 90 L 75 90 L 75 70', // box
-    ],
-    strokeCount: 6
-  },
-  你: {
-    pinyin: 'nǐ',
-    meaning: 'you (informal)',
-    paths: [
-      'M 25 30 L 25 70',      // left vertical
-      'M 25 40 L 45 60 L 45 50 L 65 50 L 65 60', // 亻 side
+    medians: [
+      [[516, 825], [462, 585], [335, 345], [132, 132]],
+      [[478, 535], [635, 345], [785, 202], [938, 172]]
     ],
     strokeCount: 2
   },
-  好: {
-    pinyin: 'hǎo',
-    meaning: 'good; well; fine',
+  永: {
+    pinyin: 'yǒng',
+    meaning: 'eternal; forever',
     paths: [
-      'M 30 40 L 70 40',      // 天 top
-      'M 50 40 L 50 80',      // vertical
-      'M 50 50 L 30 70',      // 女 left
-      'M 50 50 L 70 70',      // 女 right
-      'M 70 40 L 70 60',      // 女 bottom
+      "M 454 815 Q 484 785 516 742 Q 529 725 544 736 Q 556 746 549 770 Q 539 802 465 829 Q 445 836 442 828 Q 440 822 454 815 Z",
+      "M 353 627 Q 427 643 496 664 Q 511 669 514 653 Q 517 617 515 543 Q 513 386 507 195 Q 505 147 487 148 Q 468 149 422 169 Q 405 176 404 169 Q 403 162 418 150 Q 463 114 485 82 Q 499 61 516 68 Q 538 77 553 115 Q 565 147 562 215 Q 556 382 560 589 Q 561 638 573 656 Q 584 673 565 688 Q 536 711 507 700 Q 445 676 341 651 Q 324 647 325 638 Q 326 622 353 627 Z",
+      "M 218 475 Q 290 493 356 513 Q 371 518 369 502 Q 351 364 205 213 Q 192 199 198 194 Q 204 189 223 200 Q 372 287 424 475 Q 431 500 443 513 Q 453 524 435 538 Q 407 560 381 548 Q 319 520 206 498 Q 190 495 191 486 Q 192 469 218 475 Z",
+      "M 738 594 Q 684 526 613 468 Q 599 457 605 451 Q 611 445 629 454 Q 707 493 785 543 Q 804 555 802 568 Q 799 583 767 604 Q 749 616 742 602 Q 740 597 738 594 Z",
+      "M 562 448 Q 674 307 779 208 Q 804 184 845 182 Q 912 179 938 187 Q 954 192 952 200 Q 950 208 931 213 Q 831 239 758 294 Q 669 361 575 462 Q 562 475 555 468 Q 549 461 562 448 Z"
+    ],
+    medians: [
+      [[455, 822], [505, 782], [541, 743]],
+      [[343, 638], [527, 678], [536, 636], [534, 152], [510, 86], [417, 164]],
+      [[208, 486], [385, 526], [399, 492], [333, 336], [208, 203]],
+      [[776, 578], [697, 513], [615, 458]],
+      [[564, 456], [685, 326], [798, 224], [937, 198]]
     ],
     strokeCount: 5
-  },
-  是: {
-    pinyin: 'shì',
-    meaning: 'to be; yes; indeed',
-    paths: [
-      'M 35 40 L 65 40',      // horizontal
-      'M 50 30 L 50 60',      // vertical
-      'M 50 60 L 25 80',      // left diagonal
-      'M 50 60 L 75 80',      // right diagonal
-      'M 75 80 L 55 95 L 45 95 L 25 80', // bottom
-    ],
-    strokeCount: 5
-  },
-  不: {
-    pinyin: 'bù',
-    meaning: 'not; no',
-    paths: [
-      'M 50 20 L 50 70',      // vertical
-      'M 50 30 L 30 30',      // left horizontal start
-      'M 50 30 L 70 30',      // right horizontal
-      'M 30 40 L 70 40',      // horizontal
-      'M 40 50 L 60 50',      // horizontal
-      'M 50 50 L 50 65',      // vertical
-    ],
-    strokeCount: 6
   },
 };
-
-/**
- * Get stroke count using Unicode data (fallback method)
- */
-function getFallbackStrokeCount(character: string): number {
-  // Common Hanzi stroke counts
-  const strokeCounts: Record<string, number> = {
-    我: 6, 中: 4, 文: 10, 字: 6, 你: 8,
-    好: 12, 是: 7, 不: 4, 吃: 7, 学: 8,
-    他: 7, 她: 7, 它: 7,
-    这: 8, 那: 10, 什: 12, 么: 5, 妈: 7,
-    日: 4, 本: 5, 见: 8,
-    言: 7, 语: 11, 读: 11, 写: 11,
-  };
-
-  return strokeCounts[character] || 1;
-}
 
 /**
  * Fetch stroke data for a Hanzi character
@@ -262,7 +175,8 @@ export async function fetchStrokeData(character: string): Promise<CharacterStrok
         description: strokeDescriptions[i + 1] || ''
       })),
       strokeCount: charData.strokeCount,
-      paths: charData.paths
+      paths: charData.paths,
+      medians: charData.medians
     };
     
     strokeCache.set(character, result);
@@ -272,6 +186,7 @@ export async function fetchStrokeData(character: string): Promise<CharacterStrok
   // Fallback for unknown characters
   const fallbackStrokeCount = getFallbackStrokeCount(character);
   const fallbackPaths = generateStrokePathsForCharacter(character, fallbackStrokeCount);
+  const fallbackMedians = generateMedians(fallbackStrokeCount);
   
   const fallbackData: CharacterStrokeData = {
     character,
@@ -282,11 +197,38 @@ export async function fetchStrokeData(character: string): Promise<CharacterStrok
       description: strokeDescriptions[i + 1] || ''
     })),
     strokeCount: fallbackStrokeCount,
-    paths: fallbackPaths
+    paths: fallbackPaths,
+    medians: fallbackMedians
   };
   
   strokeCache.set(character, fallbackData);
   return fallbackData;
+}
+
+/**
+ * Generate medians for fallback characters
+ */
+function generateMedians(strokeCount: number): number[][][] {
+  const medians: number[][][] = [];
+  for (let i = 0; i < strokeCount; i++) {
+    const y = 100 + i * 40;
+    medians.push([[50, y], [150, y]]);
+  }
+  return medians;
+}
+
+/**
+ * Get stroke count for fallback characters
+ */
+function getFallbackStrokeCount(character: string): number {
+  const strokeCounts: Record<string, number> = {
+    好: 5, 学: 9, 是: 5, 不: 6, 你: 2,
+    这: 8, 那: 10, 什: 12, 么: 5, 妈: 7,
+    日: 4, 本: 5, 见: 8,
+    言: 7, 语: 11, 读: 11, 写: 11,
+  };
+
+  return strokeCounts[character] || 1;
 }
 
 /**

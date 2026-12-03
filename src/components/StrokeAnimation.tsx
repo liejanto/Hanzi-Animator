@@ -9,84 +9,98 @@ interface StrokeAnimationProps {
 
 export function StrokeAnimation({ character, data, onComplete }: StrokeAnimationProps) {
   const [currentStroke, setCurrentStroke] = useState(0);
+  const [strokeProgress, setStrokeProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
   const prevCharacterRef = useRef<string>(character);
+  const lastFrameTimeRef = useRef<number>(0);
+
+  // Speed multiplier
+  const speed = 1;
 
   // Reset stroke when character changes
   useEffect(() => {
     if (prevCharacterRef.current !== character) {
       prevCharacterRef.current = character;
       setCurrentStroke(0);
+      setStrokeProgress(0);
       setIsPlaying(false);
     }
   }, [character]);
 
-  const startAnimation = () => {
-    if (!data) return;
+  // Main animation loop
+  const animate = (timestamp: number) => {
+    if (!lastFrameTimeRef.current) lastFrameTimeRef.current = timestamp;
+    const deltaMs = timestamp - lastFrameTimeRef.current;
+    lastFrameTimeRef.current = timestamp;
 
-    setCurrentStroke(0);
-    setIsPlaying(true);
-
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-
-    timerRef.current = setInterval(() => {
-      setCurrentStroke(prev => {
-        if (prev < data.strokes.length - 1) {
-          return prev + 1;
-        } else {
-          clearInterval(timerRef.current!);
-          setIsPlaying(false);
-          if (onComplete) onComplete();
-          return prev;
+    if (isPlaying && data && currentStroke < data.strokeCount) {
+      const median = data.medians?.[currentStroke];
+      if (median) {
+        // Calculate total path length
+        let totalLength = 0;
+        for (let i = 1; i < median.length; i++) {
+          const [x1, y1] = median[i - 1];
+          const [x2, y2] = median[i];
+          totalLength += Math.hypot(x2 - x1, y2 - y1);
         }
-      });
-    }, 1200);
+        
+        const pixelsPerSec = 950 * speed;
+        const progress = (pixelsPerSec * (deltaMs / 1000)) / Math.max(totalLength, 1);
+        setStrokeProgress(prev => {
+          const newProgress = prev + progress;
+          if (newProgress >= 1) {
+            const excess = newProgress - 1;
+            if (currentStroke < data.strokeCount - 1) {
+              setCurrentStroke(s => s + 1);
+              return excess;
+            } else {
+              setIsPlaying(false);
+              if (onComplete) onComplete();
+              return 0;
+            }
+          }
+          return newProgress;
+        });
+      }
+    }
+
+    animationFrameRef.current = requestAnimationFrame(animate);
   };
 
-  const stopAnimation = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
+  // Start/stop animation effect
+  useEffect(() => {
+    if (isPlaying && data && currentStroke < data.strokeCount) {
+      if (!lastFrameTimeRef.current) lastFrameTimeRef.current = 0;
+      animationFrameRef.current = requestAnimationFrame(animate);
     }
-    setIsPlaying(false);
-  };
+    return () => {
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+    };
+  }, [isPlaying, data, currentStroke]);
 
   const handlePlayPause = () => {
     if (isPlaying) {
-      stopAnimation();
+      setIsPlaying(false);
     } else {
-      if (currentStroke === 0) {
-        startAnimation();
+      if (currentStroke === 0 && strokeProgress === 0) {
+        setIsPlaying(true);
       } else {
         setIsPlaying(true);
-        if (timerRef.current) {
-          clearInterval(timerRef.current);
-        }
-        timerRef.current = setInterval(() => {
-          setCurrentStroke(prev => {
-            if (prev < data!.strokes.length - 1) {
-              return prev + 1;
-            } else {
-              clearInterval(timerRef.current!);
-              setIsPlaying(false);
-              if (onComplete) onComplete();
-              return prev;
-            }
-          });
-        }, 1200);
       }
     }
   };
 
-  const replay = () => {
-    stopAnimation();
+  const handleRestart = () => {
+    setIsPlaying(false);
     setCurrentStroke(0);
+    setStrokeProgress(0);
+    setIsPlaying(true);
   };
 
-  if (!data) {
+  if (!data || !data.paths) {
     return (
       <div className="p-8 text-center">
         <p className="text-slate-500">Character data not found</p>
@@ -94,7 +108,7 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
     );
   }
 
-  const strokePositions = data.paths || [];
+  const totalStrokes = data.strokeCount;
 
   return (
     <div className="space-y-6">
@@ -109,66 +123,61 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
       <div className="relative">
         <div className="border-2 border-slate-700 rounded-2xl p-6 bg-slate-800/30 shadow-xl">
           <div className="relative h-80 w-full flex items-center justify-center overflow-hidden">
-            {/* Debug info */}
-            <div className="absolute top-2 left-2 text-xs text-slate-500 z-10">
-              Strokes: {strokePositions.length}
-            </div>
-
             <svg
               width="300"
               height="300"
-              viewBox="0 0 100 100"
+              viewBox="0 0 1024 1024"
               className="mx-auto"
             >
               {/* Grid lines for reference */}
-              <line x1="0" y1="50" x2="100" y2="50" stroke="#334155" strokeWidth="0.3"/>
-              <line x1="50" y1="0" x2="50" y2="100" stroke="#334155" strokeWidth="0.3"/>
+              <line x1="0" y1="512" x2="1024" y2="512" stroke="#334155" strokeWidth="0.5"/>
+              <line x1="512" y1="0" x2="512" y2="1024" stroke="#334155" strokeWidth="0.5"/>
               
-              {strokePositions.length === 0 && (
-                <text x="50" y="50" textAnchor="middle" fill="#94a3b8" fontSize="3" dominant-baseline="middle">
-                  No stroke data
-                </text>
-              )}
-
-              {strokePositions.map((pos, index) => (
-                <g key={index}>
-                  <path
-                    d={pos}
-                    stroke={index <= currentStroke ? '#60a5fa' : '#64748b'}
-                    strokeWidth={index <= currentStroke ? 3 : 2}
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  {index === currentStroke && isPlaying && (
+              {data.paths.map((path, index) => {
+                const isCompleted = index < currentStroke;
+                const isCurrent = index === currentStroke && isPlaying;
+                const median = data.medians?.[index];
+                
+                return (
+                  <g key={index}>
+                    {/* Background path (lighter) */}
                     <path
-                      d={pos}
-                      stroke="#ef4444"
-                      strokeWidth={4}
+                      d={path}
+                      stroke="#64748b"
+                      strokeWidth="2"
                       fill="none"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      opacity={isCompleted ? 0.3 : 0.1}
                     />
-                  )}
-                </g>
-              ))}
+                    
+                    {/* Drawing path */}
+                    {isCompleted && median && (
+                      <path
+                        d={path}
+                        stroke="#60a5fa"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    )}
+                    
+                    {/* Animated path - show progress */}
+                    {median && (
+                      <path
+                        d={getPartialPath(path, median, strokeProgress)}
+                        stroke={isCurrent ? '#ef4444' : '#60a5fa'}
+                        strokeWidth={isCurrent ? 4 : 2.5}
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    )}
+                  </g>
+                );
+              })}
             </svg>
-
-            {/* Stroke indicators */}
-            <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-wrap gap-2 justify-center">
-              {data.strokes.map((stroke, index) => (
-                <span
-                  key={index}
-                  className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold
-                    ${index <= currentStroke
-                      ? 'bg-indigo-500 text-white shadow-lg'
-                      : 'bg-slate-600 text-slate-300'
-                    }`}
-                >
-                  {stroke.number}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </div>
@@ -177,29 +186,74 @@ export function StrokeAnimation({ character, data, onComplete }: StrokeAnimation
       <div className="flex justify-center gap-4">
         <button
           onClick={handlePlayPause}
-          className="px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-500 transition-all duration-200 font-medium shadow-lg hover:shadow-indigo-500/20"
+          className="px-8 py-3 bg-indigo-600 text-white rounded-2xl hover:bg-indigo-500 transition-all duration-200 font-medium shadow-lg"
         >
-          {isPlaying ? 'Pause' : currentStroke === 0 ? 'Play' : 'Continue'}
+          {isPlaying ? 'Pause' : currentStroke === 0 && strokeProgress === 0 ? 'Play' : 'Continue'}
         </button>
         <button
-          onClick={replay}
-          className="px-8 py-3 bg-slate-700 text-slate-200 rounded-2xl hover:bg-slate-600 transition-all duration-200 font-medium shadow-lg hover:shadow-slate-500/20"
+          onClick={handleRestart}
+          className="px-8 py-3 bg-slate-700 text-slate-200 rounded-2xl hover:bg-slate-600 transition-all duration-200 font-medium shadow-lg"
         >
           Replay
         </button>
       </div>
 
-      {/* Stroke Count */}
+      {/* Stroke Counter */}
       <div className="text-center">
         <span className="inline-flex items-center gap-3 px-5 py-3 bg-slate-800/50 rounded-2xl border border-slate-700">
           <svg className="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6l4 2"/>
           </svg>
-          <span className="font-medium">Stroke Count: <span className="text-indigo-300 font-bold text-2xl chinese-text">{data.strokeCount}</span></span>
+          <span className="font-medium">
+            Stroke: <span className="text-indigo-300 font-bold text-2xl chinese-text">
+              {currentStroke + Math.min(1, Math.floor(strokeProgress * 10))}/{totalStrokes}
+            </span>
+          </span>
         </span>
       </div>
     </div>
   );
+}
+
+/**
+ * Get a partial path based on progress (0-1)
+ */
+function getPartialPath(fullPath: string, medians: number[][], progress: number): string {
+  if (progress <= 0) return '';
+  if (progress >= 1) return fullPath;
+  
+  // Calculate total path length and find partial path
+  let totalLength = 0;
+  const segments: Array<{ p1: number[], p2: number[], len: number }> = [];
+  
+  for (let i = 0; i < medians.length - 1; i++) {
+    const [x1, y1] = medians[i];
+    const [x2, y2] = medians[i + 1];
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    segments.push({ p1: [x1, y1], p2: [x2, y2], len });
+    totalLength += len;
+  }
+  
+  if (segments.length === 0) return fullPath;
+  
+  const targetLength = totalLength * progress;
+  let currentLen = 0;
+  
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    if (currentLen + seg.len >= targetLength) {
+      const ratio = (targetLength - currentLen) / seg.len;
+      const x = seg.p1[0] + (seg.p2[0] - seg.p1[0]) * ratio;
+      const y = seg.p1[1] + (seg.p2[1] - seg.p1[1]) * ratio;
+      // Return path up to this point
+      const points = medians.slice(0, i + 1);
+      const lastPoint = [x, y] as number[];
+      return `M ${points[0][0]} ${points[0][1]} L ${lastPoint[0]} ${lastPoint[1]}`;
+    }
+    currentLen += seg.len;
+  }
+  
+  return fullPath;
 }
 
 export default StrokeAnimation;
