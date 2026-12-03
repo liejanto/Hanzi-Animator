@@ -12,15 +12,17 @@ const CURRENT_STROKE_COLOR = '#ef4444';
 const BACKGROUND_COLOR = '#f9fafb';
 
 export function StrokeAnimation({ character, onComplete }: StrokeAnimationProps) {
-  const [data, setData] = useState<CharacterData | null>(null);
+  // Derive data directly from character prop to avoid set-state-in-effect warning
+  const data = strokeData[character] ?? null;
   const [currentStroke, setCurrentStroke] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const prevCharacterRef = useRef<string>(character);
 
+  // Reset stroke when character changes - derived state, not side effect
   useEffect(() => {
-    const charData = strokeData[character];
-    if (charData) {
-      setData(charData);
+    if (prevCharacterRef.current !== character) {
+      prevCharacterRef.current = character;
       setCurrentStroke(0);
     }
   }, [character]);
