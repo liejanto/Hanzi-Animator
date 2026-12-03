@@ -42,6 +42,19 @@ const strokePathData: Record<string, {
     meaning: 'three',
     paths: ['M 20 25 L 80 25', 'M 25 50 L 75 50', 'M 20 75 L 80 75']
   },
+  我: {
+    pinyin: 'wǒ',
+    meaning: 'I, me, my; oneself',
+    // 6 strokes for 我
+    paths: [
+      'M 20 25 L 65 25',
+      'M 45 20 L 45 60',
+      'M 45 20 L 20 40',
+      'M 45 40 L 75 60',
+      'M 45 60 L 75 60 L 75 75',
+      'M 75 75 L 35 75 L 35 95'
+    ]
+  },
   上: {
     pinyin: 'shàng',
     meaning: 'up; above; higher; senior',
