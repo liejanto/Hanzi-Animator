@@ -30,6 +30,8 @@ const baseProps = {
   showGhost: true,
   onToggleGrid: vi.fn(),
   onToggleGhost: vi.fn(),
+  canvasSize: 'medium' as const,
+  onCanvasSizeChange: vi.fn(),
 };
 
 describe('StudioControls', () => {
@@ -58,6 +60,28 @@ describe('StudioControls', () => {
 
     await user.click(screen.getByRole('button', { name: 'Fast' }));
     expect(anim.setSpeed).toHaveBeenCalledWith('fast');
+  });
+
+  it('drives the canvas size selector', async () => {
+    const user = userEvent.setup();
+    const anim = makeAnim();
+    const onCanvasSizeChange = vi.fn();
+    render(
+      <StudioControls
+        anim={anim}
+        strokeCount={5}
+        mode="animation"
+        showGrid
+        showGhost
+        onToggleGrid={vi.fn()}
+        onToggleGhost={vi.fn()}
+        canvasSize="medium"
+        onCanvasSizeChange={onCanvasSizeChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /small/i }));
+    expect(onCanvasSizeChange).toHaveBeenCalledWith('small');
   });
 
   it('calls transport callbacks', async () => {

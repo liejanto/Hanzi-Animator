@@ -12,6 +12,7 @@ import {
   splitReadings,
 } from './lib/hanzi';
 import Studio from './components/Studio';
+import type { CanvasSize } from './components/CalligraphyCanvas';
 
 type Mode = 'animation' | 'practice';
 
@@ -34,9 +35,18 @@ export default function App() {
   const [mode, setMode] = useState<Mode>('animation');
   const [showGrid, setShowGrid] = useState(true);
   const [showGhost, setShowGhost] = useState(true);
+  const [canvasSize, setCanvasSize] = useState<CanvasSize>(() => {
+    const stored = localStorage.getItem('hanzi-stroke:canvas-size');
+    return stored === 'small' || stored === 'medium' || stored === 'large' ? stored : 'large';
+  });
   const [reloadKey, setReloadKey] = useState(0);
   const [dictReady, setDictReady] = useState(false);
   const [fallbackPinyin, setFallbackPinyin] = useState('');
+
+  const changeCanvasSize = (size: CanvasSize) => {
+    setCanvasSize(size);
+    localStorage.setItem('hanzi-stroke:canvas-size', size);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -230,6 +240,8 @@ export default function App() {
               onToggleGrid={() => setShowGrid((value) => !value)}
               onToggleGhost={() => setShowGhost((value) => !value)}
               onRetry={() => setReloadKey((value) => value + 1)}
+              canvasSize={canvasSize}
+              onCanvasSizeChange={changeCanvasSize}
             />
           </div>
 

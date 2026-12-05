@@ -1,35 +1,34 @@
-# Checkpoint: 2026-12-05 21:56:00 (+07)
+# Checkpoint: 2026-12-05 22:55:00 (+07)
 
 Repo: `github.com/liejanto/Hanzi-Animator` (branch `master` → remote `main`)
-HEAD: `509eba4` + uncommitted new tests/workflow/README · fully synced with `origin/main`
+HEAD: `cbc1c7b` + uncommitted canvas-size feature · synced with `origin/main` at `cbc1c7b`
 
 ## Tests
 - Framework: Vitest 5 + V8 coverage + jsdom + @testing-library
-- Total: 31 · Passing: 31 · Failing: 0
-- Coverage:
+- Total: 32 · Passing: 32 · Failing: 0
+- Coverage (last full run, pre-size-feature):
   - Statements: 82.49% (threshold 75%) · Branches: 73.48% (threshold 68%)
   - Functions: 87.17% (threshold 75%) · Lines: 84.97% (threshold 75%)
 - Files covered: `src/lib/hanzi.ts`, `src/hooks/useStrokeAnimation.ts`,
   `src/components/StudioControls.tsx`
 
 ## Build
-- Status: PASS
-- Errors: none
-- Output: `dist/index.html` 2.51 kB · `index.css` 2.46 kB · main JS 255.69 kB
-  (79.53 kB gzip) · `pinyin-pro` lazy chunk 287.42 kB (141.95 kB gzip)
+- Status: PASS (tsc -b, vite build, oxlint, vitest — all green after canvas-size feature)
+- Output: main JS 255.69 kB (79.53 kB gzip) · pinyin-pro lazy chunk 287.42 kB (141.95 kB gzip)
 
-## Changes Since Last Checkpoint (commit `509eba4`)
-Working tree changes vs `509eba4`:
+## Changes Since Last Checkpoint (commit `cbc1c7b`)
+Uncommitted working-tree changes:
 
 | Area | Summary |
 |------|---------|
-| Tests | `vitest.config.ts`, `src/test/setup.ts`, `src/lib/hanzi.test.ts` (21 tests), `src/hooks/useStrokeAnimation.test.tsx` (7 tests), `src/components/StudioControls.test.tsx` (3 tests) |
-| Scripts | `package.json` adds `test`, `test:watch`, `test:coverage` |
-| Lint | `.oxlintrc.json` exempts `*.test.{ts,tsx}` from `react/rules-of-hooks` |
-| Deploy | `.github/workflows/deploy.yml` — GitHub Pages build/deploy on push to `main` |
-| Docs | `hanzi-stroke/README.md` rewritten for the rebuilt project |
-| Config | `vite.config.ts` adds `base: './'` for Pages relative serving |
-| Tag | `v.1.0` re-pointed from old commit `5c03432` → rebuild head `509eba4` |
+| Feature | Adjustable canvas size — `CanvasSize` ('small'/'medium'/'large') added to `CalligraphyCanvas`, wired `App → Studio → StudioControls` (pills selector) and `App → Studio → CalligraphyCanvas` (max-width class + mx-auto centering) |
+| State | `App.tsx` persists choice to `localStorage` key `hanzi-stroke:canvas-size` (default 'large') |
+| Tests | `StudioControls.test.tsx` updated for new required props + new "drives the canvas size selector" test (32 total) |
+
+Sizes (measured in browser at desktop width):
+- Large: fills the studio column (~655 px) — matches previous default behavior
+- Medium: 384 px (max-w-96), centered
+- Small: 256 px (max-w-64), centered
 
 ## Completed Tasks
 - [x] Rebuild UI with parchment/vermilion aesthetic, seal branding, serif Hanzi type
@@ -38,21 +37,24 @@ Working tree changes vs `509eba4`:
 - [x] Canvas stroke reveal with tianzige grid, ghost guide, practice tracing + Clear
 - [x] Offline pinyin/meaning dictionary + lazy `pinyin-pro` fallback (code-split)
 - [x] Responsive two-column layout, presets, dictionary card, stroke-order rules
-- [x] Remove unused legacy assets/styles
 - [x] `npm run build` clean (type check + bundle)
-- [x] Browser-verified: playback, stepping, speed, toggles, practice, error state
-- [x] Commit `509eba4`; push to GitHub (forced `master` → `origin/main`); set tracking
-- [x] Re-point `v.1.0` tag to rebuild head
-- [x] Add Vitest test suite (31/31 passing) with V8 coverage above thresholds
-- [x] Canvas width constraint confirmed (672 px centered cap; forced 1440-equivalent
-      8/12 layout rendered correctly)
+- [x] Commit `509eba4`; push to GitHub; re-point `v.1.0` tag to rebuild head
+- [x] Vitest test suite (31 → 32 passing) with V8 coverage above thresholds
+- [x] Canvas width constraint confirmed at 1440-equivalent layout
 - [x] GitHub Pages deploy workflow added (`base: './'` Vite config)
 - [x] oxlint passes with zero errors
+- [x] Adjustable canvas size (Small/Medium/Large) with localStorage persistence
+
+## Teaching Context (student-facing decisions)
+- Users: 中文系大学生 (college Mandarin majors), zero prior Mandarin, self-study.
+- Pain point observed: "mixed order" practice; animation canvas felt too large on screen.
+- Deferred ideas (parked for later): spaced review queue, zero-knowledge tutorial,
+  active-recall quiz mode.
 
 ## Blocking Issues
 - None.
 
 ## Next Steps
-1. Commit the test suite, workflow, and README (`git add -A && git commit`).
-2. `git push origin master` — Pages workflow will auto-deploy.
-3. Optionally verify the live Pages deployment URL after first successful run.
+1. Commit the canvas-size feature and push to `main` (Pages auto-deploys).
+2. Verify the live Pages deployment URL after first successful run.
+3. Optional: revisit parked teaching features (review queue / tutorial / quiz).

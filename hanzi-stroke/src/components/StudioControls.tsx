@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Speed, StrokeAnimation } from '../hooks/useStrokeAnimation';
+import type { CanvasSize } from './CalligraphyCanvas';
 
 interface StudioControlsProps {
   anim: StrokeAnimation;
@@ -9,12 +10,20 @@ interface StudioControlsProps {
   showGhost: boolean;
   onToggleGrid: () => void;
   onToggleGhost: () => void;
+  canvasSize: CanvasSize;
+  onCanvasSizeChange: (size: CanvasSize) => void;
 }
 
 const SPEEDS: { value: Speed; label: string }[] = [
   { value: 'slow', label: 'Slow' },
   { value: 'normal', label: 'Normal' },
   { value: 'fast', label: 'Fast' },
+];
+
+const CANVAS_SIZES: { value: CanvasSize; label: string }[] = [
+  { value: 'small', label: 'Small' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'large', label: 'Large' },
 ];
 
 function IconButton({
@@ -80,6 +89,8 @@ export default function StudioControls({
   showGhost,
   onToggleGrid,
   onToggleGhost,
+  canvasSize,
+  onCanvasSizeChange,
 }: StudioControlsProps) {
   const hasStrokes = strokeCount > 0;
   const currentStroke = Math.min(anim.strokeIndex + 1, strokeCount);
@@ -186,6 +197,26 @@ export default function StudioControls({
           <Toggle active={showGhost} onClick={onToggleGhost}>
             Ghost guide
           </Toggle>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-medium text-ink-800/50">Size</span>
+          <div className="inline-flex items-center rounded-full border border-ink-900/10 bg-parchment-100/70 p-0.5">
+            {CANVAS_SIZES.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => onCanvasSizeChange(item.value)}
+                aria-pressed={canvasSize === item.value}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                  canvasSize === item.value
+                    ? 'bg-ink-900 text-parchment-50 shadow-sm'
+                    : 'text-ink-800/60 hover:text-ink-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
         <span className="hidden text-[11px] text-ink-800/35 sm:inline">
           Space to play · ← → to step

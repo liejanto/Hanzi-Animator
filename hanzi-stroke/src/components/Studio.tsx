@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { CharacterData, CharInfo } from '../lib/hanzi';
 import { shortMeaning, splitReadings } from '../lib/hanzi';
 import { useStrokeAnimation } from '../hooks/useStrokeAnimation';
-import CalligraphyCanvas from './CalligraphyCanvas';
+import CalligraphyCanvas, { type CanvasSize } from './CalligraphyCanvas';
 import StudioControls from './StudioControls';
 
 type Mode = 'animation' | 'practice';
@@ -20,6 +20,8 @@ interface StudioProps {
   onToggleGrid: () => void;
   onToggleGhost: () => void;
   onRetry: () => void;
+  canvasSize: CanvasSize;
+  onCanvasSizeChange: (size: CanvasSize) => void;
 }
 
 type Tone = 'jade' | 'vermilion' | 'muted' | 'amber' | 'red';
@@ -86,6 +88,8 @@ export default function Studio({
   onToggleGrid,
   onToggleGhost,
   onRetry,
+  canvasSize,
+  onCanvasSizeChange,
 }: StudioProps) {
   const anim = useStrokeAnimation(data, mode === 'animation');
 
@@ -184,6 +188,7 @@ export default function Studio({
           showGhost={showGhost}
           strokeIndex={anim.strokeIndex}
           progress={anim.progress}
+          canvasSize={canvasSize}
         />
 
         {loading && (
@@ -221,6 +226,8 @@ export default function Studio({
           showGhost={showGhost}
           onToggleGrid={onToggleGrid}
           onToggleGhost={onToggleGhost}
+          canvasSize={canvasSize}
+          onCanvasSizeChange={onCanvasSizeChange}
         />
       </div>
     </section>

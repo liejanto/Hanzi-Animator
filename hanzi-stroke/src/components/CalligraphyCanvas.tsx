@@ -10,6 +10,14 @@ const MASK_WIDTH = 240;
 
 type Mode = 'animation' | 'practice';
 
+export type CanvasSize = 'small' | 'medium' | 'large';
+
+const CANVAS_SIZE_CLASSES: Record<CanvasSize, string> = {
+  small: 'max-w-64',
+  medium: 'max-w-96',
+  large: 'max-w-full',
+};
+
 interface CalligraphyCanvasProps {
   data: CharacterData | null;
   mode: Mode;
@@ -17,6 +25,7 @@ interface CalligraphyCanvasProps {
   showGhost: boolean;
   strokeIndex: number;
   progress: number;
+  canvasSize: CanvasSize;
 }
 
 /** Lazily-created offscreen buffer used to mask the in-progress stroke. */
@@ -187,6 +196,7 @@ export default function CalligraphyCanvas({
   showGhost,
   strokeIndex,
   progress,
+  canvasSize,
 }: CalligraphyCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -225,7 +235,9 @@ export default function CalligraphyCanvas({
   }, [data, mode, showGrid, showGhost, strokeIndex, progress]);
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-2xl">
+    <div
+      className={`relative mx-auto aspect-square w-full overflow-hidden rounded-2xl ${CANVAS_SIZE_CLASSES[canvasSize]}`}
+    >
       <canvas
         ref={canvasRef}
         width={VIEW}
