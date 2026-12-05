@@ -1,0 +1,171 @@
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #181614;
+  background-color: #f7f1e6;
+  background-image:
+    radial-gradient(circle at 18% -5%, rgba(200, 62, 55, 0.06), transparent 42%),
+    radial-gradient(circle at 88% 6%, rgba(63, 122, 102, 0.045), transparent 38%),
+    radial-gradient(#d8c8ad 0.6px, transparent 0.6px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Faint calligraphic watermark behind the page. */
+body::before {
+  content: '永';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  transform: translate(-50%, -52%) rotate(-4deg);
+  font-family: 'Noto Serif SC', serif;
+  font-size: clamp(24rem, 62vmin, 52rem);
+  line-height: 1;
+  color: rgba(120, 92, 66, 0.028);
+  pointer-events: none;
+  user-select: none;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(200, 62, 55, 0.18);
+  color: #181614;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Typography helpers                                                         */
+/* -------------------------------------------------------------------------- */
+
+.hanzi {
+  font-family: 'Noto Serif SC', 'Noto Sans SC', serif;
+}
+
+.chinese-text {
+  font-family: 'Noto Serif SC', 'Noto Sans SC', 'Noto Sans TC', serif;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Components                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/* A parchment card used throughout the layout. */
+.panel {
+  border-radius: 1.5rem;
+  border: 1px solid rgba(24, 22, 20, 0.1);
+  background: rgba(253, 251, 247, 0.82);
+  box-shadow: 0 24px 50px -42px rgba(60, 45, 30, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+/* Vermilion seal mark used in the header. */
+.seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(145deg, #b8342b, #8e211b);
+  color: #fdfbf7;
+  font-family: 'Noto Serif SC', serif;
+  font-size: 1.3rem;
+  line-height: 1;
+  transform: rotate(-2deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 14px -6px rgba(142, 33, 27, 0.6);
+}
+
+/* Primary vermilion action button. */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.85rem;
+  padding: 0 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fdfbf7;
+  background: linear-gradient(180deg, #b8342b, #a62c24);
+  box-shadow: 0 10px 20px -10px rgba(166, 44, 36, 0.7);
+  transition:
+    background 160ms ease,
+    transform 120ms ease,
+    box-shadow 160ms ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #a62c24, #861f19);
+  box-shadow: 0 12px 24px -10px rgba(166, 44, 36, 0.8);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid rgba(200, 62, 55, 0.45);
+  outline-offset: 2px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Canvas                                                                     */
+/* -------------------------------------------------------------------------- */
+
+.hanzi-canvas {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Scrollbar                                                                  */
+/* -------------------------------------------------------------------------- */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(90, 70, 50, 0.2);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(90, 70, 50, 0.35);
+  background-clip: content-box;
+}

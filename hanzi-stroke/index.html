@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F7F1E6" />
+    <meta
+      name="description"
+      content="Watch any Chinese character drawn stroke by stroke. A calm, canvas-based Hanzi stroke order studio with pinyin, meanings, and a practice sheet."
+    />
+    <title>漢字筆順 · Hanzi Stroke Studio</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'Segoe UI', 'sans-serif'],
+              hanzi: ['"Noto Serif SC"', 'serif'],
+            },
+            colors: {
+              parchment: {
+                50: '#FDFBF7',
+                100: '#F8F3E9',
+                200: '#EFE6D6',
+                300: '#E2D5BF',
+                400: '#CDBB9E',
+              },
+              vermilion: {
+                50: '#FBF0EE',
+                100: '#F6DED9',
+                200: '#EDC5BE',
+                300: '#D97A70',
+                400: '#CC544A',
+                500: '#BE3A31',
+                600: '#A62C24',
+                700: '#861F19',
+                800: '#6B1813',
+              },
+              ink: {
+                50: '#F4F1EC',
+                100: '#E6E1D8',
+                200: '#CFC8BC',
+                500: '#5B544B',
+                600: '#453F38',
+                700: '#332F2A',
+                800: '#262320',
+                900: '#181614',
+              },
+              jade: {
+                50: '#EEF5F1',
+                100: '#D8E9E1',
+                500: '#3F7A66',
+                600: '#336454',
+                700: '#28503F',
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
